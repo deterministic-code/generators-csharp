@@ -211,11 +211,10 @@ describe("generate view types tests", () => {
 
   it("renders a union view with composed fields", async () => {
     const payment = await bodyOf("PaymentTests.cs");
-    assert.match(payment, /private static Payment Sample\(\) => new Payment/);
-    assert.match(payment, /public void GetsAmount\(/);
-    assert.match(payment, /public void GetsTendered\(/);
-    assert.match(payment, /public void GetsNote\(/);
-    assert.doesNotMatch(payment, /AcceptsCardPaymentMember/);
+    assert.doesNotMatch(payment, /private static Payment Sample\(\) => new Payment/);
+    assert.doesNotMatch(payment, /public void GetsAmount\(/);
+    assert.match(payment, /AcceptsCardPaymentMember/);
+    assert.match(payment, /AcceptsCashPaymentMember/);
   });
 
   it("renders declared fields on an inherited view and empty views", async () => {

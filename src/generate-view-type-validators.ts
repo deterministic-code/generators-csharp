@@ -9,6 +9,7 @@ import {
 import {
   classParent,
   declaredFields,
+  isTaggedUnion,
   withClassParents,
 } from "./common/view-shape.ts";
 import {
@@ -84,9 +85,11 @@ class Generator extends Emit {
         : parent.lane === "datasource"
           ? `        Include(new ${this.datasourceValidator(parent.name)}());`
           : `        Include(new ${this.viewValidator(parent.name)}());`;
-    const fieldRules = declaredFields(view, "view", typesByName).map((f) =>
-      this.ruleLine(f, typesByName),
-    );
+    const fieldRules = isTaggedUnion(view)
+      ? []
+      : declaredFields(view, "view", typesByName).map((f) =>
+          this.ruleLine(f, typesByName),
+        );
     const rules = [include, ...fieldRules].filter(
       (x): x is string => x !== null && x !== "",
     );

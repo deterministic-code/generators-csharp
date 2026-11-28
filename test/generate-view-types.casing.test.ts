@@ -34,7 +34,7 @@ describe("generate view types casing", () => {
     const files = await byFilename({});
     assert.ok(files.has("Types/View/NotificationType.cs"));
     const body = files.get("Types/View/NotificationType.cs")!;
-    assert.match(body, /public class NotificationType/);
+    assert.match(body, /public record class NotificationType/);
     assert.match(body, /public string ChannelName /);
   });
 

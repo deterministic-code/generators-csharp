@@ -160,6 +160,6 @@ describe("owned dictionary codegen", () => {
     assert.match(card, /public Dictionary<string, string> Labels \{ get; set; \} = \[\]/);
     assert.doesNotMatch(card, /\{ get; set; \};/);
     const locale = bodyEnding(entries, "LocalePreference.cs");
-    assert.match(locale, /public class LocalePreference/);
+    assert.match(locale, /public record class LocalePreference/);
   });
 });

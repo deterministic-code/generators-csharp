@@ -14,6 +14,7 @@ import {
   type Type,
   type TypeField,
 } from "./specification-parser.ts";
+import { isTaggedUnion } from "./common/view-shape.ts";
 import { convertSpecType } from "./deterministic-type-converter.ts";
 import { Emit } from "./emit.ts";
 import { typeTestTmpl } from "./resources/view-type-validators-tests.ts";
@@ -248,7 +249,8 @@ class Generator extends Emit {
   }
 
   private tests(view: Type): GenerateEntry {
-    const cases = this.shapedCases(view);
+    const tagged = isTaggedUnion(view);
+    const cases = tagged ? [] : this.shapedCases(view);
     return content(
       this.imports.test(this.imports.viewValidator(view.name), view.name),
       fill(typeTestTmpl, {

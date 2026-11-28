@@ -12,9 +12,11 @@ namespace Backend.Types.View;
  * Target: {{target}}.
  * Fields: {{fieldCount}}.
  */
-{{/descriptionDoc}}public class {{className}}{{#hasExtends}} : {{&extendsType}}{{/hasExtends}}
+{{/descriptionDoc}}{{#taggedUnion}}public union {{className}}({{&unionCases}});
+{{/taggedUnion}}{{^taggedUnion}}public {{&typeKeyword}} {{className}}{{#hasExtends}} : {{&extendsType}}{{/hasExtends}}
 {
 {{#fields}}
     public {{&csType}} {{ident}} { get; set; }{{#hasInitializer}} = {{&initializer}};{{/hasInitializer}}
 {{/fields}}
 }
+{{/taggedUnion}}

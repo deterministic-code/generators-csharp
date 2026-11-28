@@ -9,6 +9,7 @@ import {
 import {
   classParent,
   declaredFields,
+  isTaggedUnion,
   isUnionLike,
   withClassParents,
 } from "./common/view-shape.ts";
@@ -34,11 +35,17 @@ class Generator extends Emit {
     const typesByName = new Map(
       deterministic.expandedTypes.map((t) => [t.name, t]),
     );
-    return withClassParents(
+    const views = withClassParents(
       viewTypesOf(deterministic),
       "view",
       typesByName,
-    ).map((view) => this.view(view, typesByName));
+    );
+    const bases = new Set(
+      views
+        .map((view) => classParent(view, "view", typesByName)?.name)
+        .filter((name): name is string => name !== undefined),
+    );
+    return views.map((view) => this.view(view, typesByName, bases));
   }
 
   private csPart(field: TypeField, typesByName: Map<string, Type>): string {
@@ -71,9 +78,11 @@ class Generator extends Emit {
   private view(
     view: Type,
     typesByName: Map<string, Type>,
+    bases: Set<string>,
   ): GenerateEntry {
     const className = this.casing.entityName(view.name);
     const isUnion = isUnionLike(view);
+    const tagged = isTaggedUnion(view);
     const parent = classParent(view, "view", typesByName);
     const fields = declaredFields(view, "view", typesByName).map((f) => {
       const csType = this.csTypeFor(f, typesByName);
@@ -106,6 +115,12 @@ class Generator extends Emit {
         fieldCount: String(fields.length),
         hasExtends: parent !== undefined,
         extendsType: parent === undefined ? "" : this.extendsType(parent),
+        typeKeyword:
+          parent !== undefined || bases.has(view.name) ? "class" : "record class",
+        taggedUnion: tagged,
+        unionCases: (view.union ?? [])
+          .map((name) => this.casing.entityName(name))
+          .join(", "),
         fields,
       }),
     );

@@ -12,6 +12,14 @@ const BUILTIN_PARENTS = new Set(["set", "dictionary", "file"]);
 
 export const isUnionLike = (type: Type): boolean => type.kind === "union";
 
+/** Polymorphic YAML union with no inherit/extract/remove — C# 15 `union`. */
+export const isTaggedUnion = (type: Type): boolean =>
+  type.kind === "union" &&
+  type.inherits === undefined &&
+  (type.removeFields?.length ?? 0) === 0 &&
+  (type.extract?.length ?? 0) === 0 &&
+  (type.union?.length ?? 0) > 0;
+
 /** Dual-tagged types emit a view class that extends the datasource class. */
 export const viewExtendsDatasource = (view: Type): boolean =>
   typeHasTag(view, "datasource_type") && typeHasTag(view, "view_type");

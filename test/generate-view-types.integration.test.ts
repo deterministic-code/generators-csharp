@@ -112,7 +112,7 @@ describe("generate view types", () => {
   it("renders a shaped view, a composed union, and an inlined inherit", async () => {
     const card = await bodyOf("CardPayment.cs");
     assert.match(card, /namespace Backend\.Types\.View;/);
-    assert.match(card, /public class CardPayment/);
+    assert.match(card, /public record class CardPayment/);
     assert.match(card, /public decimal Amount \{ get; set; \}/);
     assert.match(
       card,
@@ -122,17 +122,12 @@ describe("generate view types", () => {
     assert.doesNotMatch(card, /\{ get; set; \};/);
     assert.match(card, /using System\.Collections\.Generic;/);
     const payment = await bodyOf("Payment.cs");
-    assert.match(payment, /public class Payment\n/);
-    assert.match(payment, /public decimal Amount \{ get; set; \}/);
-    assert.match(
-      payment,
-      /public List<Backend\.Types\.Datasource\.Tag> Tags \{ get; set; \} = \[\]/,
-    );
-    assert.match(payment, /public string\? Note \{ get; set; \}/);
-    assert.match(payment, /public decimal Tendered \{ get; set; \}/);
+    assert.match(payment, /public union Payment\(CardPayment, CashPayment\);/);
+    assert.doesNotMatch(payment, /public decimal Amount \{ get; set; \}/);
+    assert.doesNotMatch(payment, /public decimal Tendered \{ get; set; \}/);
     assert.doesNotMatch(payment, /\{ get; set; \};/);
     const summary = await bodyOf("UserSummary.cs");
-    assert.match(summary, /public class UserSummary/);
+    assert.match(summary, /public record class UserSummary/);
     assert.doesNotMatch(summary, /: Backend\.Types\.Datasource\.User/);
     assert.match(summary, /public string DisplayName \{ get; set; \} = "";/);
     assert.match(summary, /public string Email \{ get; set; \} = "";/);
@@ -210,7 +205,7 @@ describe("generate view types", () => {
     assert.doesNotMatch(label, /\{ get; set; \};/);
     assert.doesNotMatch(label, /public long Id/);
     const paid = body("Paid.cs");
-    assert.match(paid, /public class Paid\n/);
+    assert.match(paid, /public record class Paid\n/);
     assert.match(paid, /public decimal Amount \{ get; set; \}/);
     assert.match(paid, /public decimal Tendered \{ get; set; \}/);
     assert.doesNotMatch(paid, /\{ get; set; \};/);

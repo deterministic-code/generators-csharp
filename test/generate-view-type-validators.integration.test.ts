@@ -116,12 +116,8 @@ describe("generate view type validators", () => {
       payment,
       /public class PaymentValidator : AbstractValidator<Backend\.Types\.View\.Payment>/,
     );
-    assert.match(payment, /RuleFor\(x => x\.Amount\)\n\s+\.NotNull\(\);/);
-    assert.match(payment, /RuleFor\(x => x\.Tendered\)\n\s+\.NotNull\(\);/);
-    assert.match(
-      payment,
-      /RuleFor\(x => x\.Owner\)\n\s+\.SetValidator\(new UserValidator\(\)\)/,
-    );
+    assert.doesNotMatch(payment, /RuleFor\(x => x\.Amount\)/);
+    assert.doesNotMatch(payment, /RuleFor\(x => x\.Tendered\)/);
     assert.doesNotMatch(payment, /ValidateAndThrow\(object obj\)/);
   });
 });

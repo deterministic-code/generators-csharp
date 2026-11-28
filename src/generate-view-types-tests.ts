@@ -13,6 +13,7 @@ import {
   type Type,
   type TypeField,
 } from "./specification-parser.ts";
+import { isTaggedUnion } from "./common/view-shape.ts";
 import { convertSpecType } from "./deterministic-type-converter.ts";
 import { Emit } from "./emit.ts";
 import { typeTestTmpl } from "./resources/view-types-tests.ts";
@@ -160,25 +161,34 @@ class Generator extends Emit {
   }
 
   private tests(view: Type, typesByName: Map<string, Type>): GenerateEntry {
-    const fields = view.fields.map((f) =>
-      fieldTokens(
-        f,
-        (text) => this.casing.convertTypes(text),
-        (name) => this.casing.convertFields(name),
-        typesByName,
-      ),
-    );
+    const tagged = isTaggedUnion(view);
+    const fields = tagged
+      ? []
+      : view.fields.map((f) =>
+          fieldTokens(
+            f,
+            (text) => this.casing.convertTypes(text),
+            (name) => this.casing.convertFields(name),
+            typesByName,
+          ),
+        );
+    const members = tagged
+      ? (view.union ?? []).map((name) => ({
+          memberClass: this.casing.entityName(name),
+          acceptsMemberTest: this.casing.convertTypes(`accepts_${name}_member`),
+        }))
+      : [];
     return content(
       this.imports.test(this.imports.view(view.name), view.name),
       fill(typeTestTmpl, {
         schemaVersion: this.settings.schemaVersion,
         className: this.casing.entityName(view.name),
         testClassName: this.casing.testClassName(view.name),
-        isShaped: true,
-        isUnion: false,
-        needsList: view.fields.some((f) => f.isArray || f.isMap === true),
+        isShaped: !tagged,
+        isUnion: tagged,
+        needsList: !tagged && view.fields.some((f) => f.isArray || f.isMap === true),
         fields,
-        members: [],
+        members,
       }),
     );
   }
