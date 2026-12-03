@@ -1,9 +1,41 @@
-namespace Backend.Services.Views;
+using Datasources;
+using static Datasources.Cmp;
+
+namespace Backend.Services;
 
 {{#simpleDoc}}/** Service {{className}}. */
 {{/simpleDoc}}{{#descriptionDoc}}/**
  * Service {{className}}.
- * Datasource type: {{datasourceType}}.
- * Fields: 0.
  */
-{{/descriptionDoc}}public class {{className}} { }
+{{/descriptionDoc}}public class {{className}}
+{
+    private readonly ICRUDRepository<{{typeName}}> repository;
+
+    public {{className}}(ICRUDRepository<{{typeName}}> repository)
+    {
+        this.repository = repository;
+    }
+{{#getBy}}
+    public async Task<IReadOnlyList<{{typeName}}>> {{method}}({{paramType}} {{param}})
+    {
+        var rows = new List<{{typeName}}>();
+        await foreach (var row in repository.Read(new Where("{{field}}", eq, Value.From({{param}}))))
+            rows.Add(row);
+        return rows;
+    }
+{{/getBy}}
+{{#updateBy}}
+    public async Task<{{typeName}}> {{method}}({{typeName}} item)
+    {
+        await repository.Update(item);
+        return item;
+    }
+{{/updateBy}}
+{{#deleteBy}}
+    public async Task<{{typeName}}> {{method}}({{typeName}} item)
+    {
+        await repository.Delete(item);
+        return item;
+    }
+{{/deleteBy}}
+}
