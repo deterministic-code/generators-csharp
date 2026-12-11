@@ -7,7 +7,7 @@ import { genericTmpl } from "./resources/service-tests.ts";
 
 class Generator extends Emit {
   from(deterministic: IDeterministic): GenerateEntry[] {
-    return deterministic.services.generics.map((c) =>
+    return deterministic.services.services.map((c) =>
       content(
         this.imports.serviceTest(c.name),
         fill(genericTmpl, {
